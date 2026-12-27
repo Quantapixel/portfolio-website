@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0c0b">
+  <meta name="color-scheme" content="dark">
+  <title>Cicada Detroit: Bug bounty for a game website — Jaskaran Singh</title>
+  <meta name="description" content="Bug bounty for a game website: addressed page enumeration, SSRF, advanced XSS, clickjacking risks and DDoS/DoS mitigation vulnerabilities">
+  <meta name="author" content="Jaskaran Singh">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://jaskaran.xyz/writing/cicada-detroit">
+  <link rel="alternate" type="application/rss+xml" title="Jaskaran Singh" href="/feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Jaskaran Singh">
+  <meta property="og:title" content="Cicada Detroit: Bug bounty for a game website — Jaskaran Singh">
+  <meta property="og:description" content="Bug bounty for a game website: addressed page enumeration, SSRF, advanced XSS, clickjacking risks and DDoS/DoS mitigation vulnerabilities">
+  <meta property="og:url" content="https://jaskaran.xyz/writing/cicada-detroit">
+  <meta property="og:image" content="https://jaskaran.xyz/assets/og/cicada-detroit.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="article:published_time" content="2026-05-01">
+  <link rel="icon" href="/assets/favicon.svg?2" type="image/svg+xml">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&amp;family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400&amp;display=swap">
+  <link rel="stylesheet" href="/css/site.css?v=29">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "Cicada Detroit", "description": "Bug bounty for a game website: addressed page enumeration, SSRF, advanced XSS, clickjacking risks and DDoS/DoS mitigation vulnerabilities", "url": "https://jaskaran.xyz/writing/cicada-detroit", "mainEntityOfPage": "https://jaskaran.xyz/writing/cicada-detroit", "datePublished": "2026-05-01", "image": "https://jaskaran.xyz/assets/og/cicada-detroit.png", "keywords": ["javascript", "bug-bounty"], "inLanguage": "en", "author": {"@type": "Person", "@id": "https://jaskaran.xyz/#me", "name": "Jaskaran Singh", "alternateName": "Quantapixel", "url": "https://jaskaran.xyz/", "description": "AI researcher, builder, and CTF player.", "jobTitle": "Computer Science Student", "worksFor": {"@type": "Organization", "name": "Fourth Echelon", "url": "https://fourthechelon.in"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Vellore Institute of Technology", "alternateName": "VIT Vellore"}, "knowsAbout": ["Artificial Intelligence", "Cybersecurity", "Penetration Testing", "Reverse Engineering", "Computer Science"], "sameAs": ["https://github.com/Quantapixel", "https://www.linkedin.com/in/jaskaran0/", "https://huggingface.co/quantapixel", "https://dev.to/quantapixel"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Jaskaran Singh", "item": "https://jaskaran.xyz/"}, {"@type": "ListItem", "position": 2, "name": "Write-ups", "item": "https://jaskaran.xyz/writing"}, {"@type": "ListItem", "position": 3, "name": "Cicada Detroit", "item": "https://jaskaran.xyz/writing/cicada-detroit"}]}]}</script>
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <nav class="side" aria-label="Site">
+    <a href="/">Jaskaran Singh</a>
+    <details open><summary>Projects</summary><ul><li><a href="https://github.com/Quantapixel/hivemind">Hivemind</a></li><li><a href="https://github.com/Quantapixel/paladin">Paladin</a></li><li><a href="https://github.com/Quantapixel/rag-lens">RAG Lens</a></li><li><a href="https://github.com/Quantapixel/groundtruth">Groundtruth</a></li><li><a href="https://github.com/Quantapixel/sdrcrypt">sdrcrypt</a></li><li><a href="/writing/cicada-detroit" aria-current="page">Cicada Detroit</a></li></ul></details>
+    <details open><summary>Write-ups</summary><ul><li><a href="/writing/cicada-detroit" aria-current="page">Cicada Detroit</a></li></ul></details>
+    <a href="/#experience">Experience</a>
+    <a href="/#skills">Skills</a>
+    <div><a href="mailto:js.pentesting@proton.me">Email</a><a href="https://github.com/Quantapixel" rel="me">GitHub</a><a href="https://www.linkedin.com/in/jaskaran0/" rel="me">LinkedIn</a><a href="https://huggingface.co/quantapixel" rel="me">Hugging Face</a><a href="/resume">Resume</a><a href="/feed.xml">RSS</a></div>
+  </nav>
+  <div class="page">
+  <nav aria-label="Breadcrumb"><a href="/">Jaskaran Singh</a> / <a href="/writing">Write-ups</a></nav>
+  <main id="main">
+    <article>
+      <h1>Cicada Detroit</h1>
+      <p class="quiet"><time datetime="2026-05-01">May 2026</time></p>
+      <p class="quiet" style="margin:6px 0 24px">addressed page enumeration, SSRF, advanced XSS, clickjacking risks and DDoS/DoS mitigation vulnerabilities</p>
+<p>This was the second time ever I've done freelance bug bounty and first time I've done it for money. 
+      Around end of 2025 when I was supposed to study for my JEE exam I got the opportunity to work bug bounty for this 
+      cicada styled game show. Over the period of a month I exploited and corrected 7+ bugs/exploits and made site airtight 
+      and hacker-proof while making 3000+$ this shit shifted my focus from ethical hacking, rf experimentation, 
+      osint investigation and ai assisted sec analysis to bug bounty, ctfs(crypto, web exp, pwn, rev eng, foren, game) and kid
+      you not I participated in 10+ hackathons/ctfs(won 2 hackathons, 3 ctfs) for the next 3 month till jan start which gravely 
+      affected my JEE score and led me to make the unfortunate choice to join the college which was my last option.</p>
+
+      <h2>Exploit</h2>
+      <p>The puzzle owner allowed me to release the writeup for one of the more critical ongoing(then) vulnerabilities 
+      I patched:-<br><a href="/files/cicadadetroit-exploit.pdf" target="_blank" rel="noopener noreferrer">exploit pdf</a> </p>
+    
+      <h2>Acknowledgment</h2>
+      <p>The owner also made this acknowledgement page for me(well technically I told him to add it):-
+      <br> <a href="https://www.cicadadetroit.com/thankyousandacknowledgements" target="_blank" rel="noopener noreferrer">
+      Link</a></p>
+    </article>
+  </main>
+  <footer class="ring">
+    <a href="https://webring-vit.vercel.app"><img src="/assets/vit-webring.gif" width="88" height="31" alt="Backdoors, the VIT webring" loading="lazy"></a>
+    <a href="https://webring-vit.vercel.app/redirect?from=jaskaran&amp;dir=prev">← prev</a>
+    <a href="https://webring-vit.vercel.app/random">random</a>
+    <a href="https://webring-vit.vercel.app/redirect?from=jaskaran&amp;dir=next">next →</a>
+  </footer>
+  </div>
+</body>
+</html>

@@ -7,54 +7,53 @@ from email.utils import format_datetime
 from pathlib import Path
 
 ROOT, SITE = Path(__file__).parent, 'https://jaskaran.xyz'
-CSS = 29            # raise this when css/site.css changes
+CSS = 30            # raise this when css/site.css changes
 UPDATED = '2026-12-27'
 esc = html.escape
 
-# name, main link, year, summary, extra links. This order is the order on the page.
+# name, main link, summary, extra links. This order is the order on the page.
 # Summaries are Jaskaran's own: GitHub descriptions, the resume (RAG Lens) and the old site (Cicada Detroit).
 PROJECTS = [
-    ('Hivemind', 'https://github.com/Quantapixel/hivemind', '2026', 'A shared graph brain for every coding agent on a team (Claude Code, Kiro, Codex). Built on FalkorDB for Graph Hacks.', [('Demo', 'https://hivemind-live-demo.vercel.app'), ('Code', 'https://github.com/Quantapixel/hivemind')]),
-    ('Paladin', 'https://github.com/Quantapixel/paladin', '2026', 'AI agent security runtime that detects and blocks risky tool calls, unsafe commands, prompt injection, and secret exfiltration.', [('Code', 'https://github.com/Quantapixel/paladin')]),
-    ('RAG Lens', 'https://github.com/Quantapixel/rag-lens', '2026', 'Browser-based RAG observability tool using Google Gemini, enabling real-time visualization of document relationships and retrieval decisions.', [('Code', 'https://github.com/Quantapixel/rag-lens')]),
-    ('Groundtruth', 'https://github.com/Quantapixel/groundtruth', '2026', 'Is it down, blocked, or switched off? A censorship and outage map on Arkiv.', [('Map', 'https://quantapixel.github.io/groundtruth/'), ('Code', 'https://github.com/Quantapixel/groundtruth')]),
-    ('sdrcrypt', 'https://github.com/Quantapixel/sdrcrypt', '2026', 'A true random number generator that extract entropy from real world RF noise and converts it to high quality random data', [('Code', 'https://github.com/Quantapixel/sdrcrypt')]),
-    ('Cicada Detroit', '/writing/cicada-detroit', '2025', 'Bug bounty for a game website', [('Write-up', '/writing/cicada-detroit')]),
+    ('Hivemind', 'https://github.com/Quantapixel/hivemind', 'A shared graph brain for every coding agent on a team (Claude Code, Kiro, Codex). Built on FalkorDB for Graph Hacks.', [('Demo', 'https://hivemind-live-demo.vercel.app'), ('Code', 'https://github.com/Quantapixel/hivemind')]),
+    ('Paladin', 'https://github.com/Quantapixel/paladin', 'AI agent security runtime that detects and blocks risky tool calls, unsafe commands, prompt injection, and secret exfiltration.', [('Code', 'https://github.com/Quantapixel/paladin')]),
+    ('RAG Lens', 'https://github.com/Quantapixel/rag-lens', 'Browser-based RAG observability tool using Google Gemini, enabling real-time visualization of document relationships and retrieval decisions.', [('Code', 'https://github.com/Quantapixel/rag-lens')]),
+    ('Groundtruth', 'https://github.com/Quantapixel/groundtruth', 'Is it down, blocked, or switched off? A censorship and outage map on Arkiv.', [('Map', 'https://quantapixel.github.io/groundtruth/'), ('Code', 'https://github.com/Quantapixel/groundtruth')]),
+    ('sdrcrypt', 'https://github.com/Quantapixel/sdrcrypt', 'A true random number generator that extracts entropy from real-world RF noise and converts it to high-quality random data.', [('Code', 'https://github.com/Quantapixel/sdrcrypt')]),
+    ('Cicada Detroit', '/writing/cicada-detroit', 'Bug bounty for a game website.', [('Write-up', '/writing/cicada-detroit')]),
 ]
 HOME = '''  <div class="scene" aria-hidden="true"></div>
   <header id="about">
-    <div class="top"><div><h1>Jaskaran Singh</h1><p>AI researcher · builder · ctf player</p></div><nav aria-label="Sections"><a href="#work">Projects</a><a href="#writing">Write-ups</a><a href="#experience">Experience</a></nav></div>
+    <div class="top"><div><h1>Jaskaran Singh</h1><p>AI researcher · builder · CTF player</p></div><nav aria-label="Sections"><a href="#work">Projects</a><a href="#writing">Write-ups</a><a href="#experience">Experience</a></nav></div>
     <p><b>CS student trying to build and break systems</b></p>
-    <p>I’m Jaskaran, a computer science student at <b>VIT Vellore</b> and an <b>AI researcher</b>, <b>builder</b>, and <b>CTF player</b>. I like understanding systems by taking them apart, testing ideas, and building what comes next.</p>
-    <p>My focus spans <b>deep learning</b>, <b>AI-assisted security analysis</b>, <b>penetration testing</b>, and <b>cybersecurity</b>. I also explore RF experimentation, exploit development, firmware research, and embedded hardware. My CTF interests include OSINT, reverse engineering, pwn, and cryptography.</p>
+    <p>I’m Jaskaran, a computer science student at <b>VIT Vellore</b>. I like understanding systems by taking them apart, testing ideas, and building what comes next.</p>
+    <p>My focus spans deep learning, AI-assisted security analysis, penetration testing, and cybersecurity. I also explore RF experimentation, exploit development, firmware research, and embedded hardware. My CTF interests include OSINT, reverse engineering, pwn, and cryptography.</p>
     <p class="links"><a href="mailto:js.pentesting@proton.me">Email</a><a href="https://github.com/Quantapixel" rel="me">GitHub</a><a href="https://www.linkedin.com/in/jaskaran0/" rel="me">LinkedIn</a><a href="https://huggingface.co/quantapixel" rel="me">Hugging Face</a><a href="/resume">Resume</a><a href="/feed.xml">RSS</a></p>
   </header>
   <main id="main">
     <h2 id="work">Projects</h2>
-    <ul class="lines">
+    <ul class="rows">
 @@PROJECTS@@
     </ul>
-    <p>More code and experiments on <a href="https://github.com/Quantapixel">GitHub</a></p>
 
     <h2 id="writing">Write-ups</h2>
-    <ul class="lines">
+    <ul class="rows">
 @@POSTS@@
     </ul>
 
     <h2 id="experience">Experience</h2>
-    <ul class="list jobs">
-      <li><div class="row"><div><b>Fourth Echelon</b>, Founder · <a href="https://fourthechelon.in">fourthechelon.in</a></div><span>May 2026 – Present</span></div><p>Building sovereign risk intelligence and defense infrastructure</p></li>
-      <li><div class="row"><div><b>ARGhouse</b>, Security Researcher · Freelance · Remote</div><span>Jul 2025 – Dec 2025</span></div><p>Security testing for web assets and campaign infrastructure supporting <em>The Undertone</em>, including reconnaissance and web application security assessments.</p></li>
-      <li><div class="row"><div><b>Cicada Productions LLC</b>, Security Researcher · Freelance · Remote</div><span>Feb 2025 – Apr 2025</span></div><p>Addressed page enumeration, SSRF, advanced XSS, clickjacking risks, and vulnerabilities in DDoS/DoS mitigation.</p></li>
+    <ul class="rows">
+      <li><a href="https://fourthechelon.in">Fourth Echelon</a><span class="when">May 2026 – Present</span><p>Co-founder &amp; CTO</p><p>Building sovereign risk intelligence and defense infrastructure.</p></li>
+      <li><b>ARGhouse</b><span class="when">Jul 2025 – Dec 2025</span><p>Security Researcher · Freelance · Remote</p><p>Security testing for web assets and campaign infrastructure supporting <em>The Undertone</em>, including reconnaissance and web application security assessments.</p></li>
+      <li><b>Cicada Productions LLC</b><span class="when">Feb 2025 – Apr 2025</span><p>Security Researcher · Freelance · Remote</p><p>Addressed page enumeration, SSRF, advanced XSS, clickjacking risks, and vulnerabilities in DDoS/DoS mitigation.</p></li>
     </ul>
 
     <h2 id="skills">Skills</h2>
-    <ul class="tight">
-      <li><b>Languages:</b> <span>Python, C++, JavaScript, Rust, Nim</span></li>
-      <li><b>AI &amp; vision:</b> <span>PyTorch, Tensors, CNNs, Embeddings, RAG, CUDA, MDPs, Hugging Face, llama.cpp, OpenCV</span></li>
-      <li><b>Security research:</b> <span>Reconnaissance, OWASP testing, Burp Suite, Nmap, tcpdump, Netcat, Maltego, Kali Linux, Parrot OS</span></li>
-      <li><b>Reverse engineering:</b> <span>Ghidra, Binary Ninja, QEMU emulation, RSA, AES, Hashing, Modular arithmetic</span></li>
-      <li><b>Hardware &amp; RF:</b> <span>Arduino, UART, RTL-SDR, Experimentation</span></li>
+    <ul class="rows">
+      <li><b>Languages</b><p>Python, C++, JavaScript, Rust, Nim</p></li>
+      <li><b>AI &amp; vision</b><p>PyTorch, CNNs, Embeddings, RAG, CUDA, MDPs, Hugging Face, llama.cpp, OpenCV</p></li>
+      <li><b>Security research</b><p>Reconnaissance, OWASP testing, Burp Suite, Nmap, tcpdump, Netcat, Maltego, Kali Linux, Parrot OS</p></li>
+      <li><b>Reverse engineering</b><p>Ghidra, Binary Ninja, QEMU emulation, RSA, AES</p></li>
+      <li><b>Hardware &amp; RF</b><p>Arduino, UART, RTL-SDR</p></li>
     </ul>
   </main>'''
 
@@ -130,7 +129,6 @@ def side(path):
     {folder('Write-ups', [item(p['title'], p['path']) for p in posts])}
     <a href="/#experience">Experience</a>
     <a href="/#skills">Skills</a>
-    <div>{re.search(r'<p class="links">(.*?)</p>', HOME)[1]}</div>
   </nav>'''
 
 
@@ -148,10 +146,10 @@ def day(d):
 full = lambda u: u if u.startswith('http') else SITE + u
 posts = sorted(map(load, (ROOT / 'content').glob('*.html')), key=lambda p: p['when'], reverse=True)
 own = [p for p in posts if 'url' not in p]          # posts with a url: line live on another site
-listing = '\n'.join(f'''      <li><p><a href="{p['path']}">{esc(p['title'], quote=False)}</a> - {esc(p['desc'], quote=False)}</p><time datetime="{p['date'][:7]}">{day(p['when'])}</time></li>''' for p in posts)
-rows = '\n'.join(f'''      <li><p><a href="{u}">{n}</a> - {d}{''.join(f' <a class="out" href="{v}" aria-label="{t}: {n}">{t}</a>' for t, v in L if v != u)}</p><span>{y}</span></li>''' for n, u, y, d, L in PROJECTS)
+listing = '\n'.join(f'''      <li><a href="{p['path']}">{esc(p['title'], quote=False)}</a><time class="when" datetime="{p['date'][:7]}">{day(p['when'])}</time><p>{esc(p['desc'], quote=False)}.</p></li>''' for p in posts)
+rows = '\n'.join(f'''      <li><a href="{u}">{n}</a><p>{d}{''.join(f' <a class="out" href="{v}" aria-label="{t}: {n}">{t}</a>' for t, v in L if v != u)}</p></li>''' for n, u, d, L in PROJECTS)
 CODE = [{'@type': 'ListItem', 'position': i, 'item': {'@type': 'SoftwareSourceCode' if 'github.com' in u else 'BlogPosting', 'name': n, 'description': d, 'url': full(u), 'author': {'@id': SITE + '/#me'},
-         **({'codeRepository': u} if 'github.com' in u else {'headline': n})}} for i, (n, u, y, d, L) in enumerate(PROJECTS, 1)]
+         **({'codeRepository': u} if 'github.com' in u else {'headline': n})}} for i, (n, u, d, L) in enumerate(PROJECTS, 1)]
 (ROOT / 'index.html').write_text(page(
     'Jaskaran Singh (Quantapixel) — Computer Science Student at VIT Vellore',
     'Jaskaran Singh is a computer science student at Vellore Institute of Technology (VIT), Vellore, focused on AI, security, and systems.',
@@ -182,7 +180,7 @@ for p in own:
 (out / 'index.html').write_text(page('Write-ups — Jaskaran Singh', 'Projects, write-ups and research by Jaskaran Singh.', '/writing', f'''  <nav aria-label="Breadcrumb"><a href="/">Jaskaran Singh</a></nav>
   <main id="main">
     <h1 style="margin:28px 0 14px">Write-ups</h1>
-    <ul class="lines">
+    <ul class="rows">
 {listing}
     </ul>
     <p><a href="/feed.xml">RSS</a></p>
@@ -211,7 +209,7 @@ items = ''.join(f'''
   <channel>
     <title>Jaskaran Singh</title>
     <link>{SITE}/writing</link>
-    <description>AI researcher · builder · ctf player</description>
+    <description>AI researcher · builder · CTF player</description>
     <language>en</language>
     <lastBuildDate>{rfc(posts[0]['when'])}</lastBuildDate>
     <atom:link href="{SITE}/feed.xml" rel="self" type="application/rss+xml"/>{items}
@@ -232,7 +230,7 @@ if '--og' in sys.argv:
             f.write_text(f'<meta charset=utf-8><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&display=block"><body style="margin:0;height:630px;box-sizing:border-box;padding:350px 76px 58px;display:flex;flex-direction:column;justify-content:space-between;background:#0a0c0b url({(ROOT / "assets/scene.png").as_uri()}) top center/2560px 320px no-repeat;image-rendering:pixelated;color:#fff;font:400 32px/1.4 Inter,Arial"><div style="font:600 92px/1.1 Inter,Arial;letter-spacing:-.035em;text-wrap:balance">{esc(big)}</div><div style="color:#8fd6a5">{small}</div>')
             subprocess.run([chrome, '--headless=new', '--disable-gpu', '--hide-scrollbars', f'--user-data-dir={t}/p', '--virtual-time-budget=5000', '--window-size=1200,630', f'--screenshot={ROOT}/assets/og/{slug}.png', f.as_uri()], check=True, capture_output=True, timeout=50)
     with ThreadPoolExecutor(3) as pool:
-        list(pool.map(draw, [('home', 'Jaskaran Singh', 'AI researcher · builder · ctf player<br>jaskaran.xyz')] + [(p['slug'], p['title'], 'Jaskaran Singh<br>jaskaran.xyz') for p in own]))
+        list(pool.map(draw, [('home', 'Jaskaran Singh', 'AI researcher · builder · CTF player<br>jaskaran.xyz')] + [(p['slug'], p['title'], 'Jaskaran Singh<br>jaskaran.xyz') for p in own]))
 print(f'Built the homepage, {len(posts)} write-ups, feed.xml and sitemap.xml')
 
 if '--ping' in sys.argv:       # after a deploy: tell Bing and other IndexNow search engines what changed

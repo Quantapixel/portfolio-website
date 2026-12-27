@@ -77,6 +77,10 @@ article ul,article ol{padding-left:22px;margin-top:10px}
 article ul{list-style:disc}
 article li+li{margin-top:6px}
 article p+ul,article ul+p,article ol+p,article pre+p,article table+p{margin-top:14px}
+article img{display:block;max-width:100%;height:auto;border-radius:4px}
+article blockquote{margin:16px 0 0;padding-left:16px;border-left:2px solid var(--under);color:var(--text)}
+article hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+article blockquote+p,article p+blockquote,article ul+ul,article ol+ul{margin-top:14px}
 code{font:.88em/1.5 "Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code);padding:.1em .3em;border-radius:3px}
 pre{background:var(--code);padding:14px 16px;border-radius:4px;overflow-x:auto}
 pre code{padding:0;background:none;font-size:14px;overflow-wrap:normal}

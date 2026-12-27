@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&amp;family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400&amp;display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0c0b;--side:#121513;--line:#262c29;--text:#a3aaa6;--body:#ccd6cf;--head:#fff;--green:#8fd6a5;--red:#ff8a80}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;height:100vh;display:grid;grid-template-columns:210px 1fr 1fr;background:var(--bg);color:var(--text);font:14px/1.5 Inter,Arial,sans-serif}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer;border-radius:5px;padding:5px 9px}
+button:hover{background:#1c221e;color:var(--head)}
+:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+aside{background:var(--side);border-right:1px solid var(--line);padding:18px 10px;overflow-y:auto}
+aside button{display:block;width:100%;text-align:left;padding:7px 10px}
+#new{color:var(--green);margin-bottom:12px}
+#list .on{background:#1c221e;color:var(--head)}
+#list small{display:block;color:#87908b;font-size:12px}
+main{display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.meta{padding:20px 26px 6px}
+.meta input{width:100%;padding:4px 0;outline-offset:4px}
+#title{font-size:27px;font-weight:600;letter-spacing:-.02em;color:var(--head)}
+#desc{font-size:16px;color:var(--body)}
+.row{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px;margin-top:8px}
+.row label{font-size:12px;color:#87908b}
+.row input{font-size:14px;color:var(--body);border-bottom:1px solid var(--line)}
+::placeholder{color:#66706a}
+.tools{display:flex;flex-wrap:wrap;gap:2px;padding:6px 18px;border-bottom:1px solid var(--line)}
+#body{flex:1;resize:none;padding:18px 26px 60px;font-size:16.5px;line-height:1.65;color:var(--body);outline:0}
+#body.drop{background:#121a15}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 18px 10px 26px;border-top:1px solid var(--line)}
+#say{flex:1;font-size:13px;max-height:80px;overflow:auto}
+#say.bad{color:var(--red)}
+#say a{color:var(--green)}
+#go{background:var(--green);color:#0a0c0b;font-weight:600;padding:7px 16px}
+#go:hover{background:#a9e3bb;color:#0a0c0b}
+#go:disabled{opacity:.5;cursor:default}
+iframe{width:100%;height:100%;border:0;background:var(--bg)}
+@media(max-width:1000px){body{grid-template-columns:170px 1fr}iframe{display:none}}
+</style>
+</head>
+<body>
+<aside><button id="new">+ New article</button><div id="list"></div></aside>
+<main>
+  <div class="meta">
+    <input id="title" placeholder="Title" aria-label="Title">
+    <input id="desc" placeholder="One line about it" aria-label="One line about it">
+    <div class="row">
+      <label>Link <input id="slug" placeholder="made from the title" spellcheck="false"></label>
+      <label>Date <input id="date" type="date"></label>
+      <label>Tags <input id="tags" placeholder="rf, ctf"></label>
+    </div>
+  </div>
+  <div class="tools" role="toolbar" aria-label="Formatting">
+    <button data-do="head">Heading</button><button data-do="bold" title="Ctrl+B"><b>Bold</b></button><button data-do="ital" title="Ctrl+I"><i>Italic</i></button><button data-do="link" title="Ctrl+K">Link</button><button data-do="list">List</button><button data-do="quote">Quote</button><button data-do="code">Code</button><button data-do="photo">Photo</button>
+    <input id="file" type="file" accept="image/*" multiple hidden>
+  </div>
+  <textarea id="body" aria-label="Article text" placeholder="Write here. Leave an empty line between paragraphs. Paste or drop photos anywhere."></textarea>
+  <div class="bar"><div id="say" role="status"></div><button id="drop">Delete draft</button><button id="go">Publish</button></div>
+</main>
+<iframe id="view" title="Preview" sandbox="allow-same-origin"></iframe>
+<script>
+const $ = id => document.getElementById(id), body = $('body')
+const FIELDS = ['title', 'desc', 'slug', 'date', 'tags', 'body']
+let doc = {}, was = null, touched = false, dirty = false, timer, chain = Promise.resolve(), ahead = 0
+
+async function api(name, data = {}) {
+  let r
+  try { r = await fetch('/' + name, {method: 'POST', headers: {'X-Token': '@@TOKEN@@'}, body: JSON.stringify(data)}) }
+  catch { throw Error('The editor has stopped. Run python3 write.py again, your draft is safe up to the last save.') }
+  const out = await r.json()
+  if (!r.ok) throw Error(out.error)
+  return out
+}
+function say(text, bad) { $('say').textContent = text; $('say').className = bad ? 'bad' : '' }
+const slugify = t => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '')
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) }
+const grab = () => ({...doc, ...Object.fromEntries(FIELDS.map(f => [f, $(f).value])), was})
+
+async function list() {
+  const r = await api('listing'); ahead = r.ahead
+  $('list').replaceChildren(...r.docs.map(d => {
+    const b = document.createElement('button'), s = document.createElement('small')
+    b.textContent = d.title || d.slug
+    s.textContent = !d.draft ? 'Published' : d.published ? 'Published, with unpublished edits' : 'Draft'
+    b.append(s); b.className = d.slug === was ? 'on' : ''
+    b.onclick = () => open(d.slug)
+    return b
+  }))
+}
+function show(d) {
+  doc = d; was = d.slug || null; touched = !!d.slug; dirty = false; calm()
+  FIELDS.forEach(f => $(f).value = d[f] || '')
+  if (!d.date) $('date').value = today()
+  $('slug').readOnly = !!d.published
+  $('slug').title = d.published ? 'Already published, so the link stays the same' : ''
+  $('drop').hidden = !d.slug
+  body.scrollTop = 0; draw()
+}
+async function open(slug) {
+  try { await flush(); show(await api('load', {slug})); say(''); await list() } catch (e) { say(e.message, true) }
+}
+$('new').onclick = async () => {
+  try { await flush(); show({}); say(''); await list(); $('title').focus() } catch (e) { say(e.message, true) }
+}
+
+function save() {                      // one save at a time, in order
+  clearTimeout(timer)
+  return chain = chain.catch(() => {}).then(async () => {
+    if (!dirty) return
+    const d = grab()
+    if (!d.slug) { if (d.body.trim() || d.desc.trim()) throw Error('Add a title so this can be saved.'); return }
+    dirty = false
+    try { await api('save', d) } catch (e) { dirty = true; throw e }
+    was = d.slug; $('drop').hidden = false; say('Draft saved'); await list()
+  })
+}
+const flush = () => save()
+function changed() {
+  dirty = true; calm(); say('Saving…'); clearTimeout(timer)
+  timer = setTimeout(() => save().catch(e => say(e.message, true)), 900)
+  draw()
+}
+FIELDS.forEach(f => $(f).addEventListener('input', () => {
+  if (f === 'slug') touched = !!$('slug').value
+  if (f === 'title' && !touched) $('slug').value = slugify($('title').value)
+  changed()
+}))
+$('slug').addEventListener('blur', () => { if (!doc.published && $('slug').value !== slugify($('slug').value)) { $('slug').value = slugify($('slug').value); changed() } })
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault() })
+
+// preview, in the site's own styles
+const view = $('view')
+view.srcdoc = `<!DOCTYPE html><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400&display=swap"><link rel="stylesheet" href="/css/site.css?${Date.now()}"><base target="_blank"><div class="page" style="margin:0"><article><h1></h1><p class="quiet"></p><div id="b" style="margin-top:24px"></div></article></div>`
+let drawing = 0
+async function draw() {
+  const n = ++drawing, d = grab()
+  let out
+  try { out = await api('preview', d) } catch { return }
+  const w = view.contentDocument
+  if (n !== drawing || !w.getElementById('b')) return
+  w.querySelector('h1').textContent = d.title || 'Title'
+  w.querySelector('.quiet').textContent = d.date ? new Date(d.date + 'T12:00').toLocaleDateString('en-US', {month: 'short', year: 'numeric'}) : ''
+  w.getElementById('b').innerHTML = out.html
+}
+view.onload = draw
+
+// formatting; insertText keeps Ctrl+Z working
+function put(text, from = body.selectionStart, to = body.selectionEnd) {
+  body.focus(); body.setSelectionRange(from, to)
+  document.execCommand('insertText', false, text)
+}
+function wrap(a, b, hint) {
+  const s = body.selectionStart, t = body.value.slice(s, body.selectionEnd) || hint
+  put(a + t + b); body.setSelectionRange(s + a.length, s + a.length + t.length)
+}
+function lines(mark) {
+  const s = body.value.lastIndexOf('\n', body.selectionStart - 1) + 1
+  let e = body.value.indexOf('\n', body.selectionEnd); if (e < 0) e = body.value.length
+  put(body.value.slice(s, e).split('\n').map(l => l.startsWith(mark) ? l.slice(mark.length) : mark + l).join('\n'), s, e)
+}
+const DO = {
+  head: () => lines('## '), list: () => lines('- '), quote: () => lines('> '),
+  bold: () => wrap('**', '**', 'bold text'), ital: () => wrap('*', '*', 'italic text'),
+  code: () => body.value.slice(body.selectionStart, body.selectionEnd).includes('\n') ? wrap('```\n', '\n```', '') : wrap('`', '`', 'code'),
+  link: () => { wrap('[', '](https://)', 'link text'); const p = body.value.indexOf('](https://)', body.selectionStart) + 10; body.setSelectionRange(p, p) },
+  photo: () => $('file').click(),
+}
+document.querySelectorAll('[data-do]').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => DO[b.dataset.do]() })
+addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return
+  const k = e.key.toLowerCase()
+  if (k === 's') { e.preventDefault(); save().then(() => say('Draft saved')).catch(x => say(x.message, true)) }
+  const f = {b: 'bold', i: 'ital', k: 'link'}[k]
+  if (f && document.activeElement === body) { e.preventDefault(); DO[f]() }
+})
+
+// photos: shrunk to 1640px, which also removes the location and camera details phones hide in them
+async function shrink(file) {
+  if (file.type === 'image/gif') return file
+  const pic = await createImageBitmap(file).catch(() => { throw Error(`Can't read ${file.name}. Use a JPG or PNG (iPhone HEIC photos need converting).`) })
+  const k = Math.min(1, 1640 / pic.width), c = document.createElement('canvas')
+  c.width = Math.round(pic.width * k); c.height = Math.round(pic.height * k)
+  c.getContext('2d').drawImage(pic, 0, 0, c.width, c.height)
+  return new Promise(ok => c.toBlob(ok, 'image/webp', .86))
+}
+async function photos(files) {
+  try {
+    for (const f of files) {
+      say('Adding photo…')
+      const b = await shrink(f)
+      const data = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(b) })
+      const {src} = await api('image', {type: b.type, data})
+      const at = body.selectionEnd, pre = body.value.slice(0, at)
+      const gap = !pre || pre.endsWith('\n\n') ? '' : pre.endsWith('\n') ? '\n' : '\n\n'
+      put(`${gap}![describe the photo](${src})\n\n`, at, at)
+      const s = at + gap.length + 2; if (files.length === 1) body.setSelectionRange(s, s + 18)
+    }
+  } catch (e) { say(e.message, true) }
+}
+const pics = l => [...l].filter(f => f.type.startsWith('image/') || /\.hei[cf]$/i.test(f.name))
+$('file').onchange = e => { photos(pics(e.target.files)); e.target.value = '' }
+body.addEventListener('paste', e => { const p = pics(e.clipboardData.files); if (p.length) { e.preventDefault(); photos(p) } })
+addEventListener('dragover', e => { e.preventDefault(); body.classList.add('drop') })
+addEventListener('dragleave', e => { if (!e.relatedTarget) body.classList.remove('drop') })
+addEventListener('drop', e => { e.preventDefault(); body.classList.remove('drop'); photos(pics(e.dataTransfer.files)) })
+
+// Publish and Delete each need a second click
+let armed
+function calm() { armed = null; $('go').textContent = 'Publish'; $('drop').textContent = 'Delete draft' }
+function sure(id, label, text) {
+  if (armed === id) { calm(); return true }
+  calm(); armed = id; $(id).textContent = label; say(text); return false
+}
+$('drop').onclick = async () => {
+  if (!sure('drop', 'Yes, delete', 'This moves the draft to drafts/trash. A published version stays online.')) return
+  try { clearTimeout(timer); dirty = false; await chain.catch(() => {}); await api('discard', {slug: was}); show({}); await list(); say('Draft moved to drafts/trash') } catch (e) { say(e.message, true) }
+}
+$('go').onclick = async () => {
+  try { await save() } catch (e) { return say(e.message, true) }
+  if (!sure('go', 'Yes, publish', 'This puts it on your live website for everyone.' + (ahead ? ` It also uploads ${ahead} other saved change${ahead > 1 ? 's' : ''} to the site.` : ''))) return
+  $('go').disabled = true; document.querySelector('main').inert = true; document.querySelector('aside').inert = true
+  say('Publishing. This takes up to a minute or so…')
+  try {
+    const r = await api('publish', grab())
+    show(await api('load', {slug: r.slug})); await list()
+    const a = document.createElement('a'); a.href = 'https://jaskaran.xyz/writing/' + r.slug; a.target = '_blank'; a.textContent = 'jaskaran.xyz/writing/' + r.slug
+    say(r.live ? 'Live now: ' : 'Uploaded. It should be live in a few minutes: '); $('say').append(a)
+  } catch (e) { say(e.message, true) }
+  $('go').disabled = false; document.querySelector('main').inert = false; document.querySelector('aside').inert = false
+}
+show({}); list().catch(e => say(e.message, true))
+</script>
+</body>
+</html>

@@ -6,8 +6,10 @@ from datetime import datetime, timezone
 from email.utils import format_datetime
 from pathlib import Path
 
+from md import md
+
 ROOT, SITE = Path(__file__).parent, 'https://jaskaran.xyz'
-CSS = 38            # raise this when css/site.css changes
+CSS = 39            # raise this when css/site.css changes
 UPDATED = '2026-12-27'
 esc = html.escape
 
@@ -26,11 +28,11 @@ HOME = '''  <div class="scene" aria-hidden="true"></div>
     <div class="top"><div><h1>Jaskaran Singh</h1><p>AI researcher · builder · CTF player</p></div><nav aria-label="Sections"><a href="#work">Projects</a><a href="#writing">Write-ups</a><a href="#experience">Experience</a></nav></div>
     <p class="lead"><b>CS student trying to build and break systems</b></p>
     <p>I’m Jaskaran, a computer science student at <b>VIT Vellore</b>. I like understanding systems by taking them apart, testing ideas, and building what comes next.</p>
-    <p>I work on <b>spatial AI</b>, mostly multi-camera tracking and indoor 3D reconstruction. At <b>Fourth Echelon</b>, which I co-founded, we take video from CCTV and drones, work out the depth and where each camera is, and build a 3D map of the place from it. Whatever moves gets tracked inside that map, so a person walking from one camera to the next stays the same person.</p>
-    <p>Most CCTV footage gets deleted without anyone ever watching it. I want it to work more like a memory of the place, where you can go back, compare it with last month, and ask what changed.</p>
-    <p>I’ve also freelanced as a <b>security researcher</b> for ARGhouse and Cicada Productions. The job is to look at a system the way an attacker would, find the place where it trusts something it shouldn’t, and fix it before someone else gets there. It changed how I build too. I can’t look at my own code now without trying to break it.</p>
+    <p>I work on <b>spatial AI</b>, mostly multi-camera tracking and indoor 3D reconstruction. At <b>Fourth Echelon</b>, which I co-founded, we take video from fixed cameras and drones, recover depth and camera poses, and fuse it all into one 3D model of the place. Detections from every camera get projected into that shared space, so an identity holds when someone walks out of one view and into another.</p>
+    <p>We’re also building our own depth model. A single image has no real sense of scale, so a lot of models get the shape right and the distance wrong. Ours leans on what the camera already knows about itself to pin the scale down, and it reports how confident it is in what it sees.</p>
+    <p>I’ve also freelanced as a <b>security researcher</b> for a few places, including ARGhouse and Cicada Productions. That meant enumerating the attack surface, modelling the trust boundaries, and tracing untrusted input from source to sink across the client, the server, and whatever sits in front of them. Then I’d write a proof of concept and patch the hole. The bugs I like most are low-severity primitives that chain into something critical.</p>
     <p>I also explore RF experimentation, exploit development, firmware research, and embedded hardware. My CTF interests include OSINT, pwn, and cryptography.</p>
-    <p class="links"><a href="mailto:js.pentesting@proton.me">Email</a><a href="https://github.com/Quantapixel" rel="me">GitHub</a><a href="https://www.linkedin.com/in/jaskaran0/" rel="me">LinkedIn</a><a href="https://huggingface.co/quantapixel" rel="me">Hugging Face</a><a href="/resume">Resume</a><a href="/feed.xml">RSS</a></p>
+    <p class="links"><a href="mailto:original.jaskaran@gmail.com">Email</a><a href="https://github.com/Quantapixel" rel="me">GitHub</a><a href="https://www.linkedin.com/in/jaskaran0/" rel="me">LinkedIn</a><a href="https://huggingface.co/quantapixel" rel="me">Hugging Face</a><a href="/resume">Resume</a><a href="/feed.xml">RSS</a></p>
   </header>
   <main id="main">
     <h2 id="work">Projects</h2>
@@ -56,7 +58,7 @@ HOME = '''  <div class="scene" aria-hidden="true"></div>
       <li><b>AI &amp; vision</b><p class="role">PyTorch, CNNs, Embeddings, RAG, CUDA, MDPs, Hugging Face, llama.cpp, OpenCV</p></li>
       <li><b>Security research</b><p class="role">Reconnaissance, OWASP testing, Burp Suite, Nmap, tcpdump, Netcat, Maltego, Kali Linux, Parrot OS</p></li>
       <li><b>Reverse engineering</b><p class="role">Ghidra, Binary Ninja, QEMU emulation, RSA, AES</p></li>
-      <li><b>Hardware &amp; RF</b><p class="role">Arduino, UART, RTL-SDR</p></li>
+      <li><b>Hardware &amp; RF</b><p class="role">Arduino, UART, RTL-SDR, nRF24L01, Logic analyzer</p></li>
     </ul>
   </main>'''
 
@@ -138,7 +140,7 @@ def side(path):
 def load(path):
     head, body = path.read_text().split('\n---\n', 1)
     post = dict(line.split(': ', 1) for line in head.splitlines())
-    post.update(slug=path.stem, body=body.strip(), when=datetime.fromisoformat(post['date']), path=post.get('url') or '/writing/' + path.stem)
+    post.update(slug=path.stem, body=md(body) if path.suffix == '.md' else body.strip(), when=datetime.fromisoformat(post['date']), path=post.get('url') or '/writing/' + path.stem)
     return post
 
 
@@ -147,7 +149,7 @@ def day(d):
 
 
 full = lambda u: u if u.startswith('http') else SITE + u
-posts = sorted(map(load, (ROOT / 'content').glob('*.html')), key=lambda p: p['when'], reverse=True)
+posts = sorted(map(load, [*(ROOT / 'content').glob('*.html'), *(ROOT / 'content').glob('*.md')]), key=lambda p: p['when'], reverse=True)
 own = [p for p in posts if 'url' not in p]          # posts with a url: line live on another site
 listing = '\n'.join(f'''      <li><a href="{p['path']}">{esc(p['title'], quote=False)}</a><time class="when" datetime="{p['date'][:7]}">{day(p['when'])}</time><p>{esc(p['desc'], quote=False)}.</p></li>''' for p in posts)
 rows = '\n'.join(f'''      <li><a href="{u}">{n}</a>{''.join(f'<a class="when" href="{v}" aria-label="{t}: {n}">{t}</a>' for t, v in L if v != u)}<p>{d}</p></li>''' for n, u, d, L in PROJECTS)
@@ -222,7 +224,8 @@ items = ''.join(f'''
 urls = [('/', UPDATED), ('/writing', posts[0]['date'])] + [(p['path'], p['date']) for p in own]
 (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod></url>\n' for u, d in urls) + '</urlset>\n')
 
-if '--og' in sys.argv:
+only = [a[5:] for a in sys.argv if a.startswith('--og=')]      # --og=name redraws one image
+if '--og' in sys.argv or only:
     chrome = shutil.which('google-chrome') or shutil.which('chromium')
     (ROOT / 'assets/og').mkdir(parents=True, exist_ok=True)
 
@@ -233,7 +236,7 @@ if '--og' in sys.argv:
             f.write_text(f'<meta charset=utf-8><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&display=block"><body style="margin:0;height:630px;box-sizing:border-box;padding:350px 76px 58px;display:flex;flex-direction:column;justify-content:space-between;background:#0a0c0b url({(ROOT / "assets/scene.png").as_uri()}) top center/2560px 320px no-repeat;image-rendering:pixelated;color:#fff;font:400 32px/1.4 Inter,Arial"><div style="font:600 92px/1.1 Inter,Arial;letter-spacing:-.035em;text-wrap:balance">{esc(big)}</div><div style="color:#8fd6a5">{small}</div>')
             subprocess.run([chrome, '--headless=new', '--disable-gpu', '--hide-scrollbars', f'--user-data-dir={t}/p', '--virtual-time-budget=5000', '--window-size=1200,630', f'--screenshot={ROOT}/assets/og/{slug}.png', f.as_uri()], check=True, capture_output=True, timeout=50)
     with ThreadPoolExecutor(3) as pool:
-        list(pool.map(draw, [('home', 'Jaskaran Singh', 'AI researcher · builder · CTF player<br>jaskaran.xyz')] + [(p['slug'], p['title'], 'Jaskaran Singh<br>jaskaran.xyz') for p in own]))
+        list(pool.map(draw, [c for c in [('home', 'Jaskaran Singh', 'AI researcher · builder · CTF player<br>jaskaran.xyz')] + [(p['slug'], p['title'], 'Jaskaran Singh<br>jaskaran.xyz') for p in own] if not only or c[0] in only]))
 print(f'Built the homepage, {len(posts)} write-ups, feed.xml and sitemap.xml')
 
 if '--ping' in sys.argv:       # after a deploy: tell Bing and other IndexNow search engines what changed

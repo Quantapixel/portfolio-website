@@ -4,7 +4,7 @@ from PIL import Image
 
 W, H, MAST, MOON = 640, 80, 284, (352, 24)     # one art pixel is shown as 3x3 screen pixels
 rng = np.random.default_rng(11)
-PAL = ['0a0c0b', '0f1613', '15211b', '1d3127', '2a4738', '3f6950', '64a07b', '8fd6a5', 'eef6ef', 'ff5a4f', 'cfe3d5']
+PAL = ['0a0c0b', '0f1613', '15211b', '1d3127', '2a4738', '3f6950', '64a07b', '8fd6a5', 'eef6ef', 'ff5a4f', 'cfe3d5', 'f0b860']
 B = np.array([[0]])
 for _ in range(3):
     B = np.block([[4 * B, 4 * B + 2], [4 * B + 3, 4 * B + 1]])
@@ -62,6 +62,14 @@ for side in (-1, 1):
     for t in np.linspace(0, 1, 60):
         img[int(head + 10 + t * (foot - head - 9)), int(MAST + side * (1 + t * 21))] = 0
 img[head - 1, MAST] = 9
+
+cx = 318                                        # a cabin near the mast, one window still lit
+floor = int(near[cx - 5:cx + 6].min()) + 1
+img[floor - 5:floor + 3, cx - 5:cx + 6] = 0
+for k in range(4):
+    img[floor - 6 - k, cx - 6 + 2 * k:cx + 7 - 2 * k] = 0
+img[floor - 11:floor - 6, cx + 3] = 0
+img[floor - 4:floor - 2, cx - 2:cx] = 11
 img[-1] = 0
 
 out = Image.fromarray(img.astype('uint8'), 'P')

@@ -7,7 +7,7 @@ from email.utils import format_datetime
 from pathlib import Path
 
 ROOT, SITE = Path(__file__).parent, 'https://jaskaran.xyz'
-CSS = 30            # raise this when css/site.css changes
+CSS = 38            # raise this when css/site.css changes
 UPDATED = '2026-12-27'
 esc = html.escape
 
@@ -16,7 +16,7 @@ esc = html.escape
 PROJECTS = [
     ('Hivemind', 'https://github.com/Quantapixel/hivemind', 'A shared graph brain for every coding agent on a team (Claude Code, Kiro, Codex). Built on FalkorDB for Graph Hacks.', [('Demo', 'https://hivemind-live-demo.vercel.app'), ('Code', 'https://github.com/Quantapixel/hivemind')]),
     ('Paladin', 'https://github.com/Quantapixel/paladin', 'AI agent security runtime that detects and blocks risky tool calls, unsafe commands, prompt injection, and secret exfiltration.', [('Code', 'https://github.com/Quantapixel/paladin')]),
-    ('RAG Lens', 'https://github.com/Quantapixel/rag-lens', 'Browser-based RAG observability tool using Google Gemini, enabling real-time visualization of document relationships and retrieval decisions.', [('Code', 'https://github.com/Quantapixel/rag-lens')]),
+    ('RAG-Lens', 'https://github.com/Quantapixel/rag-lens', 'Browser-based RAG observability tool using Google Gemini, enabling real-time visualization of document relationships and retrieval decisions.', [('Code', 'https://github.com/Quantapixel/rag-lens')]),
     ('Groundtruth', 'https://github.com/Quantapixel/groundtruth', 'Is it down, blocked, or switched off? A censorship and outage map on Arkiv.', [('Map', 'https://quantapixel.github.io/groundtruth/'), ('Code', 'https://github.com/Quantapixel/groundtruth')]),
     ('sdrcrypt', 'https://github.com/Quantapixel/sdrcrypt', 'A true random number generator that extracts entropy from real-world RF noise and converts it to high-quality random data.', [('Code', 'https://github.com/Quantapixel/sdrcrypt')]),
     ('Cicada Detroit', '/writing/cicada-detroit', 'Bug bounty for a game website.', [('Write-up', '/writing/cicada-detroit')]),
@@ -24,36 +24,39 @@ PROJECTS = [
 HOME = '''  <div class="scene" aria-hidden="true"></div>
   <header id="about">
     <div class="top"><div><h1>Jaskaran Singh</h1><p>AI researcher · builder · CTF player</p></div><nav aria-label="Sections"><a href="#work">Projects</a><a href="#writing">Write-ups</a><a href="#experience">Experience</a></nav></div>
-    <p><b>CS student trying to build and break systems</b></p>
+    <p class="lead"><b>CS student trying to build and break systems</b></p>
     <p>I’m Jaskaran, a computer science student at <b>VIT Vellore</b>. I like understanding systems by taking them apart, testing ideas, and building what comes next.</p>
-    <p>My focus spans deep learning, AI-assisted security analysis, penetration testing, and cybersecurity. I also explore RF experimentation, exploit development, firmware research, and embedded hardware. My CTF interests include OSINT, reverse engineering, pwn, and cryptography.</p>
+    <p>I work on <b>spatial AI</b>, mostly multi-camera tracking and indoor 3D reconstruction. At <b>Fourth Echelon</b>, which I co-founded, we take video from CCTV and drones, work out the depth and where each camera is, and build a 3D map of the place from it. Whatever moves gets tracked inside that map, so a person walking from one camera to the next stays the same person.</p>
+    <p>Most CCTV footage gets deleted without anyone ever watching it. I want it to work more like a memory of the place, where you can go back, compare it with last month, and ask what changed.</p>
+    <p>I’ve also freelanced as a <b>security researcher</b> for ARGhouse and Cicada Productions. The job is to look at a system the way an attacker would, find the place where it trusts something it shouldn’t, and fix it before someone else gets there. It changed how I build too. I can’t look at my own code now without trying to break it.</p>
+    <p>I also explore RF experimentation, exploit development, firmware research, and embedded hardware. My CTF interests include OSINT, pwn, and cryptography.</p>
     <p class="links"><a href="mailto:js.pentesting@proton.me">Email</a><a href="https://github.com/Quantapixel" rel="me">GitHub</a><a href="https://www.linkedin.com/in/jaskaran0/" rel="me">LinkedIn</a><a href="https://huggingface.co/quantapixel" rel="me">Hugging Face</a><a href="/resume">Resume</a><a href="/feed.xml">RSS</a></p>
   </header>
   <main id="main">
     <h2 id="work">Projects</h2>
-    <ul class="rows">
+    <ul class="rows names">
 @@PROJECTS@@
     </ul>
 
     <h2 id="writing">Write-ups</h2>
-    <ul class="rows">
+    <ul class="rows names">
 @@POSTS@@
     </ul>
 
     <h2 id="experience">Experience</h2>
     <ul class="rows">
-      <li><a href="https://fourthechelon.in">Fourth Echelon</a><span class="when">May 2026 – Present</span><p>Co-founder &amp; CTO</p><p>Building sovereign risk intelligence and defense infrastructure.</p></li>
-      <li><b>ARGhouse</b><span class="when">Jul 2025 – Dec 2025</span><p>Security Researcher · Freelance · Remote</p><p>Security testing for web assets and campaign infrastructure supporting <em>The Undertone</em>, including reconnaissance and web application security assessments.</p></li>
-      <li><b>Cicada Productions LLC</b><span class="when">Feb 2025 – Apr 2025</span><p>Security Researcher · Freelance · Remote</p><p>Addressed page enumeration, SSRF, advanced XSS, clickjacking risks, and vulnerabilities in DDoS/DoS mitigation.</p></li>
+      <li><a href="https://fourthechelon.in">Fourth Echelon</a><span class="when">May 2026 – Present</span><p class="role">Co-founder &amp; CTO</p><p>Building sovereign risk intelligence and defense infrastructure.</p></li>
+      <li><b>ARGhouse</b><span class="when">Jul 2025 – Dec 2025</span><p class="role">Security Researcher · Freelance · Remote</p><p>Security testing for web assets and campaign infrastructure supporting <em>The Undertone</em>, including reconnaissance and web application security assessments.</p></li>
+      <li><b>Cicada Productions LLC</b><span class="when">Feb 2025 – Apr 2025</span><p class="role">Security Researcher · Freelance · Remote</p><p>Addressed page enumeration, SSRF, advanced XSS, clickjacking risks, and vulnerabilities in DDoS/DoS mitigation.</p></li>
     </ul>
 
     <h2 id="skills">Skills</h2>
-    <ul class="rows">
-      <li><b>Languages</b><p>Python, C++, JavaScript, Rust, Nim</p></li>
-      <li><b>AI &amp; vision</b><p>PyTorch, CNNs, Embeddings, RAG, CUDA, MDPs, Hugging Face, llama.cpp, OpenCV</p></li>
-      <li><b>Security research</b><p>Reconnaissance, OWASP testing, Burp Suite, Nmap, tcpdump, Netcat, Maltego, Kali Linux, Parrot OS</p></li>
-      <li><b>Reverse engineering</b><p>Ghidra, Binary Ninja, QEMU emulation, RSA, AES</p></li>
-      <li><b>Hardware &amp; RF</b><p>Arduino, UART, RTL-SDR</p></li>
+    <ul class="rows skills">
+      <li><b>Languages</b><p class="role">Python, C++, JavaScript, Rust, Nim</p></li>
+      <li><b>AI &amp; vision</b><p class="role">PyTorch, CNNs, Embeddings, RAG, CUDA, MDPs, Hugging Face, llama.cpp, OpenCV</p></li>
+      <li><b>Security research</b><p class="role">Reconnaissance, OWASP testing, Burp Suite, Nmap, tcpdump, Netcat, Maltego, Kali Linux, Parrot OS</p></li>
+      <li><b>Reverse engineering</b><p class="role">Ghidra, Binary Ninja, QEMU emulation, RSA, AES</p></li>
+      <li><b>Hardware &amp; RF</b><p class="role">Arduino, UART, RTL-SDR</p></li>
     </ul>
   </main>'''
 
@@ -67,9 +70,9 @@ RING = '''  <footer class="ring">
 
 PERSON = {'@type': 'Person', '@id': SITE + '/#me', 'name': 'Jaskaran Singh', 'alternateName': 'Quantapixel', 'url': SITE + '/',
           'description': 'AI researcher, builder, and CTF player.',
-          'jobTitle': 'Computer Science Student', 'worksFor': {'@type': 'Organization', 'name': 'Fourth Echelon', 'url': 'https://fourthechelon.in'},
+          'jobTitle': 'Co-founder and CTO', 'worksFor': {'@type': 'Organization', 'name': 'Fourth Echelon', 'url': 'https://fourthechelon.in'},
           'affiliation': {'@type': 'CollegeOrUniversity', 'name': 'Vellore Institute of Technology', 'alternateName': 'VIT Vellore'},
-          'knowsAbout': ['Artificial Intelligence', 'Cybersecurity', 'Penetration Testing', 'Reverse Engineering', 'Computer Science'],
+          'knowsAbout': ['Spatial AI', '3D Reconstruction', 'Computer Vision', 'Artificial Intelligence', 'Cybersecurity', 'Penetration Testing', 'Reverse Engineering', 'Computer Science'],
           'sameAs': ['https://github.com/Quantapixel', 'https://www.linkedin.com/in/jaskaran0/', 'https://huggingface.co/quantapixel', 'https://dev.to/quantapixel']}
 
 
@@ -147,12 +150,12 @@ full = lambda u: u if u.startswith('http') else SITE + u
 posts = sorted(map(load, (ROOT / 'content').glob('*.html')), key=lambda p: p['when'], reverse=True)
 own = [p for p in posts if 'url' not in p]          # posts with a url: line live on another site
 listing = '\n'.join(f'''      <li><a href="{p['path']}">{esc(p['title'], quote=False)}</a><time class="when" datetime="{p['date'][:7]}">{day(p['when'])}</time><p>{esc(p['desc'], quote=False)}.</p></li>''' for p in posts)
-rows = '\n'.join(f'''      <li><a href="{u}">{n}</a><p>{d}{''.join(f' <a class="out" href="{v}" aria-label="{t}: {n}">{t}</a>' for t, v in L if v != u)}</p></li>''' for n, u, d, L in PROJECTS)
+rows = '\n'.join(f'''      <li><a href="{u}">{n}</a>{''.join(f'<a class="when" href="{v}" aria-label="{t}: {n}">{t}</a>' for t, v in L if v != u)}<p>{d}</p></li>''' for n, u, d, L in PROJECTS)
 CODE = [{'@type': 'ListItem', 'position': i, 'item': {'@type': 'SoftwareSourceCode' if 'github.com' in u else 'BlogPosting', 'name': n, 'description': d, 'url': full(u), 'author': {'@id': SITE + '/#me'},
          **({'codeRepository': u} if 'github.com' in u else {'headline': n})}} for i, (n, u, d, L) in enumerate(PROJECTS, 1)]
 (ROOT / 'index.html').write_text(page(
-    'Jaskaran Singh (Quantapixel) — Computer Science Student at VIT Vellore',
-    'Jaskaran Singh is a computer science student at Vellore Institute of Technology (VIT), Vellore, focused on AI, security, and systems.',
+    'Jaskaran Singh (Quantapixel) — Spatial AI and Security, VIT Vellore',
+    'Jaskaran Singh is a spatial AI and security researcher, co-founder and CTO of Fourth Echelon, and a computer science student at VIT Vellore.',
     '/', HOME.replace('@@PROJECTS@@', rows).replace('@@POSTS@@', listing),
     [{'@type': 'ProfilePage', 'url': SITE + '/', 'dateModified': UPDATED, 'mainEntity': {'@id': SITE + '/#me'}}, PERSON,
      {'@type': 'WebSite', 'name': 'Jaskaran Singh', 'url': SITE + '/', 'publisher': {'@id': SITE + '/#me'}}, {'@type': 'ItemList', 'name': 'Projects', 'itemListElement': CODE}], kind='profile'))
@@ -180,7 +183,7 @@ for p in own:
 (out / 'index.html').write_text(page('Write-ups — Jaskaran Singh', 'Projects, write-ups and research by Jaskaran Singh.', '/writing', f'''  <nav aria-label="Breadcrumb"><a href="/">Jaskaran Singh</a></nav>
   <main id="main">
     <h1 style="margin:28px 0 14px">Write-ups</h1>
-    <ul class="rows">
+    <ul class="rows names">
 {listing}
     </ul>
     <p><a href="/feed.xml">RSS</a></p>

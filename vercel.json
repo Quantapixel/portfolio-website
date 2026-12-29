@@ -9,6 +9,17 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "jaskaransinghs.vercel.app"
+        }
+      ],
+      "destination": "https://jaskaran.xyz/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {

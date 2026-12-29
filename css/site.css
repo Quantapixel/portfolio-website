@@ -87,7 +87,11 @@ pre code{padding:0;background:none;font-size:14px;overflow-wrap:normal}
 table{border-collapse:collapse;width:100%;font-size:16px}
 th,td{text-align:left;vertical-align:top;padding:7px 14px 7px 0;border-bottom:1px solid var(--line)}
 .ring{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:var(--t5)}
-.ring img{display:block;image-rendering:pixelated}
+/* badges sit dimmed in the dark and light up when pointed at; touch screens have no hover, so they stay brighter */
+.ring img{display:block;image-rendering:pixelated;filter:saturate(.75) brightness(.82);transition:filter .3s}
+@media(hover:hover){.ring img{filter:saturate(.5) brightness(.62)}}
+.ring img:hover,.ring a:focus-visible img{filter:none}
+.buttons{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:0 0 100%}
 
 @media(max-width:900px){
   .side{display:none}

@@ -48,8 +48,7 @@ def read(path):
 def text(doc):
     line = lambda k: ' '.join(str(doc.get(k) or '').split())
     head = {'title': line('title'), 'desc': line('desc').rstrip('.'), 'lede': line('lede'), 'date': line('date') or str(date.today()), 'tags': line('tags') or 'notes'}
-    if doc.get('url'):
-        head['url'] = line('url')
+    head.update({k: line(k) for k in ('updated', 'url') if doc.get(k)})
     return '\n'.join(f'{k}: {v}' for k, v in head.items() if v) + '\n---\n' + doc.get('body', '').replace('\r', '').strip('\n') + '\n'
 
 
@@ -135,6 +134,8 @@ def publish(doc):
             date.fromisoformat(doc.get('date') or str(date.today()))
         except ValueError:
             raise Oops('The date should look like 2027-01-05.')
+        if find(CONTENT, check(doc.get('slug'))):
+            doc['updated'] = str(date.today())       # tells search engines the article changed
         slug = save(doc)['slug']
         draft = find(DRAFTS, slug)
         target = CONTENT / draft.name

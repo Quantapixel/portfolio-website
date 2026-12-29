@@ -9,8 +9,8 @@ from pathlib import Path
 from md import md
 
 ROOT, SITE = Path(__file__).parent, 'https://jaskaran.xyz'
-CSS = 39            # raise this when css/site.css changes
-UPDATED = '2026-12-27'
+CSS = 41            # raise this when css/site.css changes
+UPDATED = '2026-12-29'
 esc = html.escape
 
 # name, main link, summary, extra links. This order is the order on the page.
@@ -23,7 +23,21 @@ PROJECTS = [
     ('sdrcrypt', 'https://github.com/Quantapixel/sdrcrypt', 'A true random number generator that extracts entropy from real-world RF noise and converts it to high-quality random data.', [('Code', 'https://github.com/Quantapixel/sdrcrypt')]),
     ('Cicada Detroit', '/writing/cicada-detroit', 'Bug bounty for a game website.', [('Write-up', '/writing/cicada-detroit')]),
 ]
-HOME = '''  <div class="scene" aria-hidden="true"></div>
+# The moon in the scene follows the real one: this paints the current shadow over it, lit side as seen from Delhi.
+SCENE = """  <div class="scene" aria-hidden="true"></div>
+  <script>(function () {
+    var r = Math.PI / 180, T = (Date.now() / 864e5 - 10957.5) / 36525, s = function (a) { return Math.sin(a * r) };
+    var D = 297.8502 + 445267.1114 * T, M = 357.5291 + 35999.0503 * T, N = 134.9634 + 477198.8675 * T;
+    var e = D + 6.289 * s(N) - 2.1 * s(M) + 1.274 * s(2 * D - N) + .658 * s(2 * D) + .214 * s(2 * N) + .11 * s(D);   // angle between moon and sun
+    e = (e % 360 + 360) % 360;
+    var lit = (1 - Math.cos(e * r)) / 2, up = e < 180, c = document.createElement('canvas'), g = c.getContext('2d'), x, y, w;
+    c.width = 640; c.height = 80; g.fillStyle = '#1d3127';
+    for (y = -8; y < 9; y++) for (w = Math.sqrt(73.96 - y * y), x = -8; x < 9; x++)
+      if (Math.abs(x) < w && (up ? x : -x) < w * (1 - 2 * lit)) g.fillRect(352 + x, 24 + y, 1, 1);
+    var b = document.querySelector('.scene');
+    b.style.backgroundImage = 'url(' + c.toDataURL() + '),' + getComputedStyle(b).backgroundImage;
+  })()</script>"""
+HOME = SCENE + '''
   <header id="about">
     <div class="top"><div><h1>Jaskaran Singh</h1><p>AI researcher · builder · CTF player</p></div><nav aria-label="Sections"><a href="#work">Projects</a><a href="#writing">Write-ups</a><a href="#experience">Experience</a></nav></div>
     <p class="lead"><b>CS student trying to build and break systems</b></p>
@@ -32,7 +46,7 @@ HOME = '''  <div class="scene" aria-hidden="true"></div>
     <p>We’re also building our own depth model. A single image has no real sense of scale, so a lot of models get the shape right and the distance wrong. Ours leans on what the camera already knows about itself to pin the scale down, and it reports how confident it is in what it sees.</p>
     <p>I’m also a <b>security researcher</b>. I’ve freelanced for a few places, including ARGhouse and Cicada Productions. I map the attack surface, trace untrusted input across trust boundaries, and chain small bugs into critical ones. Then I write the proof of concept and patch it.</p>
     <p>I also explore RF experimentation, exploit development, firmware research, and embedded hardware. My CTF interests include OSINT, pwn, and cryptography.</p>
-    <p class="links"><a href="mailto:original.jaskaran@gmail.com">Email</a><a href="https://github.com/Quantapixel" rel="me">GitHub</a><a href="https://www.linkedin.com/in/jaskaran0/" rel="me">LinkedIn</a><a href="https://huggingface.co/quantapixel" rel="me">Hugging Face</a><a href="/resume">Resume</a><a href="/feed.xml">RSS</a></p>
+    <p class="links"><a href="mailto:original.jaskaran@gmail.com">Email</a><a href="https://github.com/Quantapixel" rel="me">GitHub</a><a href="https://www.linkedin.com/in/jaskaran0/" rel="me">LinkedIn</a><a href="https://huggingface.co/quantapixel" rel="me">Hugging Face</a><a href="/resume">Resume</a></p>
   </header>
   <main id="main">
     <h2 id="work">Projects</h2>
@@ -68,10 +82,37 @@ RING = '''  <footer class="ring">
     <a href="https://webring-vit.vercel.app/redirect?from=jaskaran&amp;dir=prev">← prev</a>
     <a href="https://webring-vit.vercel.app/random">random</a>
     <a href="https://webring-vit.vercel.app/redirect?from=jaskaran&amp;dir=next">next →</a>
+    <div class="buttons">
+      <a href="https://en.wikipedia.org/wiki/Kevin_Mitnick"><img src="/assets/badges/free-kevin.gif" width="88" height="31" alt="Free Kevin now" loading="lazy"></a>
+      <a href="https://en.wikipedia.org/wiki/DESCHALL_Project"><img src="/assets/badges/crack-des.gif" width="88" height="31" alt="Crack DES now" loading="lazy"></a>
+      <img src="/assets/badges/linux.gif" width="88" height="31" alt="Linux now" loading="lazy">
+      <a href="https://www.eff.org/pages/blue-ribbon-campaign"><img src="/assets/badges/free-speech.gif" width="88" height="31" alt="Free speech now, 1996" loading="lazy"></a>
+      <a href="https://en.wikipedia.org/wiki/SETI@home"><img src="/assets/badges/seti.gif" width="90" height="32" alt="SETI@home" loading="lazy"></a>
+      <a href="https://en.wikipedia.org/wiki/Mozilla_(mascot)"><img src="/assets/badges/mozilla.gif" width="88" height="31" alt="Mozilla now" loading="lazy"></a>
+    </div>
   </footer>'''
 
-PERSON = {'@type': 'Person', '@id': SITE + '/#me', 'name': 'Jaskaran Singh', 'alternateName': 'Quantapixel', 'url': SITE + '/',
-          'description': 'AI researcher, builder, and CTF player.',
+# Only seen in "view source" on the homepage.
+NOTE = '''<!--
+
+            *
+            |
+           /|\\
+          / | \\          .  *
+         /--+--\\                  .
+        /   |   \\     .
+       /  --+--  \\            /\\
+      /     |     \\          /  \\
+     /      |      \\         |[]|
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  hey, you read source too.
+
+-->
+'''.replace('--+--', '==+==')
+
+PERSON = {'@type': 'Person', '@id': SITE + '/#me', 'name': 'Jaskaran Singh', 'givenName': 'Jaskaran', 'familyName': 'Singh', 'alternateName': 'Quantapixel', 'url': SITE + '/',
+          'description': 'Spatial AI and security researcher, co-founder and CTO of Fourth Echelon, and computer science student at VIT Vellore.',
           'jobTitle': 'Co-founder and CTO', 'worksFor': {'@type': 'Organization', 'name': 'Fourth Echelon', 'url': 'https://fourthechelon.in'},
           'affiliation': {'@type': 'CollegeOrUniversity', 'name': 'Vellore Institute of Technology', 'alternateName': 'VIT Vellore'},
           'knowsAbout': ['Spatial AI', '3D Reconstruction', 'Computer Vision', 'Artificial Intelligence', 'Cybersecurity', 'Penetration Testing', 'Reverse Engineering', 'Computer Science'],
@@ -83,7 +124,7 @@ def page(title, desc, path, body, ld=None, kind='website', og='home', robots='in
     data = f'\n  <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@graph": ld}, ensure_ascii=False)}</script>' if ld else ''
     canon = '' if 'noindex' in robots else f'\n  <link rel="canonical" href="{url}">'
     return f'''<!DOCTYPE html>
-<html lang="en">
+{NOTE if path == '/' else ''}<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -107,7 +148,7 @@ def page(title, desc, path, body, ld=None, kind='website', og='home', robots='in
   <link rel="alternate icon" href="/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&amp;family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{'family=Geist+Mono:wght@400&amp;' if '<code' in body else ''}family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400&amp;display=swap">
   <link rel="stylesheet" href="/css/site.css?v={CSS}">{data}
   <script>window.va = window.va || function () {{ (window.vaq = window.vaq || []).push(arguments); }};</script>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -169,7 +210,7 @@ for old in out.glob('*.html'):
 for p in own:
     about = f"{p['desc']}: {p['lede']}" if p.get('lede') else p['desc']
     url, tags = SITE + p['path'], [t.strip() for t in p['tags'].split(',')]
-    ld = [{'@type': 'BlogPosting', 'headline': p['title'], 'description': about, 'url': url, 'mainEntityOfPage': url, 'datePublished': p['date'],
+    ld = [{'@type': 'BlogPosting', 'headline': p['title'], 'description': about, 'url': url, 'mainEntityOfPage': url, 'datePublished': p['date'], 'dateModified': p.get('updated', p['date']),
            'image': f'{SITE}/assets/og/{p["slug"]}.png', 'keywords': tags, 'inLanguage': 'en', 'author': PERSON},
           {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': n, 'item': SITE + u} for i, (n, u) in enumerate([('Jaskaran Singh', '/'), ('Write-ups', '/writing'), (p['title'], p['path'])], 1)]}]
     (out / f'{p["slug"]}.html').write_text(page(f'{p["title"]}: {p["desc"]} — Jaskaran Singh', about, p['path'], f'''  <nav aria-label="Breadcrumb"><a href="/">Jaskaran Singh</a> / <a href="/writing">Write-ups</a></nav>
@@ -192,7 +233,7 @@ for p in own:
   </main>''',
     [{'@type': 'Blog', 'name': 'Write-ups by Jaskaran Singh', 'url': SITE + '/writing', 'author': PERSON, 'blogPost': [{'@type': 'BlogPosting', 'headline': p['title'], 'url': full(p['path']), 'datePublished': p['date']} for p in posts]}]))
 
-(ROOT / '404.html').write_text(page('Page not found | Jaskaran Singh', 'This page does not exist.', '/404', '''  <div class="scene" aria-hidden="true"></div>
+(ROOT / '404.html').write_text(page('Page not found | Jaskaran Singh', 'This page does not exist.', '/404', SCENE + '''
   <main id="main">
     <h1>Page not found</h1>
     <p><a href="/">Home</a></p>
@@ -221,7 +262,7 @@ items = ''.join(f'''
   </channel>
 </rss>
 ''')
-urls = [('/', UPDATED), ('/writing', posts[0]['date'])] + [(p['path'], p['date']) for p in own]
+urls = [('/', UPDATED), ('/writing', max(p.get('updated', p['date']) for p in posts))] + [(p['path'], p.get('updated', p['date'])) for p in own]
 (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod></url>\n' for u, d in urls) + '</urlset>\n')
 
 only = [a[5:] for a in sys.argv if a.startswith('--og=')]      # --og=name redraws one image

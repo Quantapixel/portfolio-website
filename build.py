@@ -1,16 +1,16 @@
 """Builds the site: python3 build.py        (add --og to redraw the link preview images)
 Edit the homepage in HOME below and the write-ups in content/. Standard library only."""
-import html, json, re, shutil, subprocess, sys, tempfile
+import html, json, re, shutil, subprocess, sys, tempfile, textwrap
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 
 from md import md
 
 ROOT, SITE = Path(__file__).parent, 'https://jaskaran.xyz'
-CSS = 41            # raise this when css/site.css changes
-UPDATED = '2026-12-29'
+CSS = 42            # raise this when css/site.css changes
+UPDATED = '2027-01-01'
 esc = html.escape
 
 # name, main link, summary, extra links. This order is the order on the page.
@@ -41,6 +41,14 @@ HOME = SCENE + '''
   <header id="about">
     <div class="top"><div><h1>Jaskaran Singh</h1><p>AI researcher · builder · CTF player</p></div><nav aria-label="Sections"><a href="#work">Projects</a><a href="#writing">Write-ups</a><a href="#experience">Experience</a></nav></div>
     <p class="lead"><b>CS student trying to build and break systems</b></p>
+    <p class="ny" id="ny" hidden>happy new year — here\'s to more systems built and broken in <span id="nyy"></span>.</p>
+    <script>(function () {
+      var d = new Date(), m = d.getMonth(), day = d.getDate();          // show only ~28 Dec – 7 Jan
+      if ((m === 11 && day >= 28) || (m === 0 && day <= 7)) {
+        document.getElementById('nyy').textContent = m === 0 ? d.getFullYear() : d.getFullYear() + 1;
+        document.getElementById('ny').hidden = false;
+      }
+    })()</script>
     <p>I’m Jaskaran, a computer science student at <b>VIT Vellore</b>. I like understanding systems by taking them apart, testing ideas, and building what comes next.</p>
     <p>I work on <b>spatial AI</b>, mostly multi-camera tracking and indoor 3D reconstruction. At <b>Fourth Echelon</b>, which I co-founded, we take video from fixed cameras and drones, recover depth and camera poses, and fuse it all into one 3D model of the place. Detections from every camera get projected into that shared space, so an identity holds when someone walks out of one view and into another.</p>
     <p>We’re also building our own depth model. A single image has no real sense of scale, so a lot of models get the shape right and the distance wrong. Ours leans on what the camera already knows about itself to pin the scale down, and it reports how confident it is in what it sees.</p>
@@ -92,24 +100,18 @@ RING = '''  <footer class="ring">
     </div>
   </footer>'''
 
-# Only seen in "view source" on the homepage.
-NOTE = '''<!--
-
-            *
+ART = '''            *
             |
            /|\\
           / | \\          .  *
-         /--+--\\                  .
+         /==+==\\                  .
         /   |   \\     .
-       /  --+--  \\            /\\
+       /  ==+==  \\            /\\
       /     |     \\          /  \\
      /      |      \\         |[]|
-  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-  hey, you read source too.
-
--->
-'''.replace('--+--', '==+==')
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'''
+# Only seen in "view source" on the homepage.
+NOTE = f'<!--\n\n{ART}\n\n  hey, you read source too.\n\n-->\n'
 
 PERSON = {'@type': 'Person', '@id': SITE + '/#me', 'name': 'Jaskaran Singh', 'givenName': 'Jaskaran', 'familyName': 'Singh', 'alternateName': 'Quantapixel', 'url': SITE + '/',
           'description': 'Spatial AI and security researcher, co-founder and CTO of Fourth Echelon, and computer science student at VIT Vellore.',
@@ -196,12 +198,38 @@ listing = '\n'.join(f'''      <li><a href="{p['path']}">{esc(p['title'], quote=F
 rows = '\n'.join(f'''      <li><a href="{u}">{n}</a>{''.join(f'<a class="when" href="{v}" aria-label="{t}: {n}">{t}</a>' for t, v in L if v != u)}<p>{d}</p></li>''' for n, u, d, L in PROJECTS)
 CODE = [{'@type': 'ListItem', 'position': i, 'item': {'@type': 'SoftwareSourceCode' if 'github.com' in u else 'BlogPosting', 'name': n, 'description': d, 'url': full(u), 'author': {'@id': SITE + '/#me'},
          **({'codeRepository': u} if 'github.com' in u else {'headline': n})}} for i, (n, u, d, L) in enumerate(PROJECTS, 1)]
-(ROOT / 'index.html').write_text(page(
+# Named home.html because Vercel would serve an index.html before it looks at the terminal rule in vercel.json.
+(ROOT / 'home.html').write_text(page(
     'Jaskaran Singh (Quantapixel) — Spatial AI and Security, VIT Vellore',
     'Jaskaran Singh is a spatial AI and security researcher, co-founder and CTO of Fourth Echelon, and a computer science student at VIT Vellore.',
     '/', HOME.replace('@@PROJECTS@@', rows).replace('@@POSTS@@', listing),
     [{'@type': 'ProfilePage', 'url': SITE + '/', 'dateModified': UPDATED, 'mainEntity': {'@id': SITE + '/#me'}}, PERSON,
      {'@type': 'WebSite', 'name': 'Jaskaran Singh', 'url': SITE + '/', 'publisher': {'@id': SITE + '/#me'}}, {'@type': 'ItemList', 'name': 'Projects', 'itemListElement': CODE}], kind='profile'))
+
+
+# What `curl jaskaran.xyz` prints. vercel.json sends curl and HTTPie here; browsers get the normal homepage.
+def card():
+    ink = lambda code: lambda t: f'\033[{code}m{t}\033[0m'
+    green, dim, bold, link = ink('38;5;114'), ink('38;5;245'), ink('1'), ink('38;5;152')
+    art = re.sub(r'\*', lambda m: ink('38;5;203')('*') if m.start() < 20 else dim('*'), ART)
+    art = art.replace('[]', ink('38;5;215')('[]')).replace('~' * 37, green('~' * 66))
+    wrap = lambda t: textwrap.fill(t, 70, break_on_hyphens=False, initial_indent='    ', subsequent_indent='    ')
+    about, tag = (html.unescape(re.sub('<[^>]+>', '', re.search(p, HOME)[1])) for p in (r'<p class="lead">(.*?)</p>', r'</h1><p>(.*?)</p>'))
+    entry = lambda name, text, url: f'  {bold(name.lower())}\n{wrap(text)}\n    {link(full(url))}\n'
+    links = [(html.unescape(n), u.replace('mailto:', '')) for u, n in re.findall(r'<a href="([^"]+)"[^>]*>([^<]+)</a>', re.search(r'<p class="links">(.*?)</p>', HOME)[1])]
+    return '\n'.join(['', art, '', f'  {bold("Jaskaran Singh")}', f'  {dim(tag)}', '', f'  {about}', '',
+                      f'  {green("Projects")}', '', *[entry(n, d, u) for n, u, d, _ in PROJECTS if u.startswith('http')],
+                      f'  {green("Write-ups")}', '', *[entry(p['title'], p['desc'] + '.', p['path']) for p in posts],
+                      f'  {green("Links")}', '', *[f'  {n:<14}{link(full(u) if "@" not in u else u)}' for n, u in links], '', ''])
+
+
+(ROOT / 'card.txt').write_text(card())
+
+# security.txt (RFC 9116). The file must carry an expiry date under a year away, so every build renews it.
+(ROOT / '.well-known').mkdir(exist_ok=True)
+(ROOT / '.well-known/security.txt').write_text(''.join(f'{k}: {v}\n' for k, v in [
+    ('Contact', re.search(r'mailto:[^"]+', HOME)[0]), ('Expires', f'{datetime.now(timezone.utc) + timedelta(days=360):%Y-%m-%dT00:00:00Z}'),
+    *([('Encryption', f'{SITE}/pgp.asc')] if (ROOT / 'pgp.asc').exists() else []), ('Preferred-Languages', 'en'), ('Canonical', f'{SITE}/.well-known/security.txt')]))
 
 out = ROOT / 'writing'
 out.mkdir(exist_ok=True)

@@ -4,7 +4,7 @@ import html, re
 
 def link(url):
     """Only ordinary links: no javascript: or data: addresses."""
-    return url if re.match(r'(https?://|mailto:|/|#)', url) else '#'
+    return url if re.match(r'(https?://|mailto:|#|/(?!/))', url) else '#'
 
 
 def inline(t):

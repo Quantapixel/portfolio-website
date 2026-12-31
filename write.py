@@ -148,7 +148,7 @@ def publish(doc):
             run(sys.executable, 'build.py')
             raise Oops(f'The site did not build, so nothing was published. {e}')
         used = [f'assets/writing/{n}' for n in set(re.findall(r'/assets/writing/([\w.-]+)', doc['body'])) if (IMAGES / n).is_file()]
-        files = [str(target.relative_to(ROOT)), f'assets/og/{slug}.png', 'index.html', '404.html', 'feed.xml', 'sitemap.xml', 'writing', *used]
+        files = [str(target.relative_to(ROOT)), f'assets/og/{slug}.png', 'home.html', 'card.txt', '.well-known/security.txt', '404.html', 'feed.xml', 'sitemap.xml', 'writing', *used]
         run('git', 'add', '--', *files)
         if run('git', 'status', '--porcelain', '--', *files):
             run('git', 'commit', '-q', '-m', f'{"Update" if before else "Publish"} "{" ".join(doc["title"].split())}"', '--', *files)

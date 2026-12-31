@@ -1,0 +1,59 @@
+
+            [38;5;203m*[0m
+            |
+           /|\
+          / | \          .  [38;5;245m*[0m
+         /==+==\                  .
+        /   |   \     .
+       /  ==+==  \            /\
+      /     |     \          /  \
+     /      |      \         |[38;5;215m[][0m|
+  [38;5;114m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+  [1mJaskaran Singh[0m
+  [38;5;245mAI researcher · builder · CTF player[0m
+
+  CS student trying to build and break systems
+
+  [38;5;114mProjects[0m
+
+  [1mhivemind[0m
+    A shared graph brain for every coding agent on a team (Claude
+    Code, Kiro, Codex). Built on FalkorDB for Graph Hacks.
+    [38;5;152mhttps://github.com/Quantapixel/hivemind[0m
+
+  [1mpaladin[0m
+    AI agent security runtime that detects and blocks risky tool
+    calls, unsafe commands, prompt injection, and secret exfiltration.
+    [38;5;152mhttps://github.com/Quantapixel/paladin[0m
+
+  [1mrag-lens[0m
+    Browser-based RAG observability tool using Google Gemini, enabling
+    real-time visualization of document relationships and retrieval
+    decisions.
+    [38;5;152mhttps://github.com/Quantapixel/rag-lens[0m
+
+  [1mgroundtruth[0m
+    Is it down, blocked, or switched off? A censorship and outage map
+    on Arkiv.
+    [38;5;152mhttps://github.com/Quantapixel/groundtruth[0m
+
+  [1msdrcrypt[0m
+    A true random number generator that extracts entropy from
+    real-world RF noise and converts it to high-quality random data.
+    [38;5;152mhttps://github.com/Quantapixel/sdrcrypt[0m
+
+  [38;5;114mWrite-ups[0m
+
+  [1mcicada detroit[0m
+    Bug bounty for a game website.
+    [38;5;152mhttps://jaskaran.xyz/writing/cicada-detroit[0m
+
+  [38;5;114mLinks[0m
+
+  Email         [38;5;152moriginal.jaskaran@gmail.com[0m
+  GitHub        [38;5;152mhttps://github.com/Quantapixel[0m
+  LinkedIn      [38;5;152mhttps://www.linkedin.com/in/jaskaran0/[0m
+  Hugging Face  [38;5;152mhttps://huggingface.co/quantapixel[0m
+  Resume        [38;5;152mhttps://jaskaran.xyz/resume[0m
+

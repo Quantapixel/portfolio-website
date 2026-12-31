@@ -3,6 +3,23 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": {
+            "re": "^(curl|HTTPie)/.*$"
+          }
+        }
+      ],
+      "destination": "/card.txt"
+    },
+    {
+      "source": "/",
+      "destination": "/home"
+    },
+    {
       "source": "/resume",
       "destination": "/files/jaskaran-singh-resume.pdf"
     }
@@ -66,9 +83,48 @@
       "source": "/:path(blog|writeups)",
       "destination": "/writing",
       "permanent": true
+    },
+    {
+      "source": "/:path(home|index)",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/security.txt",
+      "destination": "/.well-known/security.txt",
+      "permanent": true
     }
   ],
   "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), browsing-topics=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        }
+      ]
+    },
     {
       "source": "/resume",
       "headers": [
@@ -115,6 +171,15 @@
         {
           "key": "Link",
           "value": "<https://jaskaran.xyz/resume>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/card.txt",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
         }
       ]
     }

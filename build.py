@@ -12,6 +12,7 @@ ROOT, SITE = Path(__file__).parent, 'https://jaskaran.xyz'
 CSS = 42            # raise this when css/site.css changes
 UPDATED = '2027-01-01'
 esc = html.escape
+isodt = lambda d: d + 'T00:00:00+05:30'   # schema.org dateModified/datePublished want a full ISO 8601 datetime, not a bare date
 
 # name, main link, summary, extra links. This order is the order on the page.
 # Summaries are Jaskaran's own: GitHub descriptions, the resume (RAG Lens) and the old site (Cicada Detroit).
@@ -203,7 +204,7 @@ CODE = [{'@type': 'ListItem', 'position': i, 'item': {'@type': 'SoftwareSourceCo
     'Jaskaran Singh (Quantapixel) — Spatial AI and Security, VIT Vellore',
     'Jaskaran Singh is a spatial AI and security researcher, co-founder and CTO of Fourth Echelon, and a computer science student at VIT Vellore.',
     '/', HOME.replace('@@PROJECTS@@', rows).replace('@@POSTS@@', listing),
-    [{'@type': 'ProfilePage', 'url': SITE + '/', 'dateModified': UPDATED, 'mainEntity': {'@id': SITE + '/#me'}}, PERSON,
+    [{'@type': 'ProfilePage', 'url': SITE + '/', 'dateModified': isodt(UPDATED), 'mainEntity': {'@id': SITE + '/#me'}}, PERSON,
      {'@type': 'WebSite', 'name': 'Jaskaran Singh', 'url': SITE + '/', 'publisher': {'@id': SITE + '/#me'}}, {'@type': 'ItemList', 'name': 'Projects', 'itemListElement': CODE}], kind='profile'))
 
 
@@ -238,7 +239,7 @@ for old in out.glob('*.html'):
 for p in own:
     about = f"{p['desc']}: {p['lede']}" if p.get('lede') else p['desc']
     url, tags = SITE + p['path'], [t.strip() for t in p['tags'].split(',')]
-    ld = [{'@type': 'BlogPosting', 'headline': p['title'], 'description': about, 'url': url, 'mainEntityOfPage': url, 'datePublished': p['date'], 'dateModified': p.get('updated', p['date']),
+    ld = [{'@type': 'BlogPosting', 'headline': p['title'], 'description': about, 'url': url, 'mainEntityOfPage': url, 'datePublished': isodt(p['date']), 'dateModified': isodt(p.get('updated', p['date'])),
            'image': f'{SITE}/assets/og/{p["slug"]}.png', 'keywords': tags, 'inLanguage': 'en', 'author': PERSON},
           {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': n, 'item': SITE + u} for i, (n, u) in enumerate([('Jaskaran Singh', '/'), ('Write-ups', '/writing'), (p['title'], p['path'])], 1)]}]
     (out / f'{p["slug"]}.html').write_text(page(f'{p["title"]}: {p["desc"]} — Jaskaran Singh', about, p['path'], f'''  <nav aria-label="Breadcrumb"><a href="/">Jaskaran Singh</a> / <a href="/writing">Write-ups</a></nav>
@@ -259,7 +260,7 @@ for p in own:
     </ul>
     <p><a href="/feed.xml">RSS</a></p>
   </main>''',
-    [{'@type': 'Blog', 'name': 'Write-ups by Jaskaran Singh', 'url': SITE + '/writing', 'author': PERSON, 'blogPost': [{'@type': 'BlogPosting', 'headline': p['title'], 'url': full(p['path']), 'datePublished': p['date']} for p in posts]}]))
+    [{'@type': 'Blog', 'name': 'Write-ups by Jaskaran Singh', 'url': SITE + '/writing', 'author': PERSON, 'blogPost': [{'@type': 'BlogPosting', 'headline': p['title'], 'url': full(p['path']), 'datePublished': isodt(p['date'])} for p in posts]}]))
 
 (ROOT / '404.html').write_text(page('Page not found | Jaskaran Singh', 'This page does not exist.', '/404', SCENE + '''
   <main id="main">

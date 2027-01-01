@@ -18,7 +18,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         url = urlsplit(self.path)
         parts = urlsplit(self.path).path.strip('/').split('/')
-        if any(p.startswith('.') for p in parts) or (parts and parts[0] in self.IGNORE):
+        if any(p.startswith('.') and p != '.well-known' for p in parts) or (parts and parts[0] in self.IGNORE):
             return self.send_error(404)
         target = CICADA if url.path == '/projects' and 'project=cicadadetroit' in url.query else REDIRECTS.get(url.path)
         if target:

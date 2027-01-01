@@ -1,4 +1,5 @@
 Contact: mailto:original.jaskaran@gmail.com
-Expires: 2027-12-26T00:00:00Z
+Expires: 2027-12-27T00:00:00Z
+Encryption: https://jaskaran.xyz/pgp.asc
 Preferred-Languages: en
 Canonical: https://jaskaran.xyz/.well-known/security.txt
